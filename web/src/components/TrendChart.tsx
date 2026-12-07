@@ -10,7 +10,7 @@ export function TrendChart({ rows }: { rows: Payslip[] }) {
   return (
     <div className="h-[300px] w-full" role="img" aria-label="Andamento di lordo e netto mese per mese">
       <ResponsiveContainer>
-        <AreaChart data={data} margin={{ left: -12, right: 8, top: 8 }}>
+        <AreaChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
           <defs>
             <linearGradient id="gNet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--accent)" stopOpacity={0.35} /><stop offset="100%" stopColor="var(--accent)" stopOpacity={0} /></linearGradient>
           </defs>

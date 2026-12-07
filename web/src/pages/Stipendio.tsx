@@ -38,7 +38,7 @@ export function Stipendio({ data, month }: { data: Data; month: string }) {
       <Panel className="mt-4" title="Come si divide il lordo, mese per mese">
         <div className="h-[320px]" role="img" aria-label="Netto, contributi, IRPEF e altre trattenute per mese">
           <ResponsiveContainer>
-            <BarChart data={bars} margin={{ left: -12, right: 8 }}>
+            <BarChart data={bars} margin={{ left: 4, right: 8 }}>
               <CartesianGrid stroke="var(--line)" vertical={false} />
               <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" minTickGap={14} />
               <YAxis {...axisProps} domain={[0, 'auto']} tickFormatter={(v: number) => `${v}€`} width={56} />

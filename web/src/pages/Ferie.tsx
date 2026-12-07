@@ -54,7 +54,7 @@ export function Ferie({ data, month }: { data: Data; month: string }) {
       <Panel className="mt-4" title="Saldo nel tempo" hint="ore residue a fine mese">
         <div className="h-[300px]" role="img" aria-label="Saldo di ferie e permessi mese per mese">
           <ResponsiveContainer>
-            <LineChart data={series} margin={{ left: -12, right: 8 }}>
+            <LineChart data={series} margin={{ left: 4, right: 8 }}>
               <CartesianGrid stroke="var(--line)" vertical={false} />
               <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" minTickGap={14} />
               <YAxis {...axisProps} width={48} />

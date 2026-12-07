@@ -3,13 +3,15 @@ import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp } from './app.ts';
 import { openDb } from './db.ts';
+import { seedDemo } from './demo.ts';
 import { startWatcher } from './watch.ts';
 
+const demo = process.argv.includes('--demo');
 const dir = process.env.PAYSLIP_DIR;
-if (!dir) { console.error('Imposta PAYSLIP_DIR (vedi .env.example)'); process.exit(1); }
+if (!demo && !dir) { console.error('Imposta PAYSLIP_DIR (vedi .env.example) oppure avvia la demo: npm run demo'); process.exit(1); }
 const port = Number(process.env.PORT ?? 4310);
-const db = openDb(process.env.DB_PATH ?? 'data/payslips.db');
+const db = openDb(demo ? 'data/demo.db' : (process.env.DB_PATH ?? 'data/payslips.db'));
 const app = createApp(db);
 if (existsSync('web/dist')) app.use('/*', serveStatic({ root: './web/dist' })); // build del frontend, se presente
-await startWatcher(db, dir);
+if (demo) { seedDemo(db); console.log('[demo] dati fittizi caricati'); } else await startWatcher(db, dir!);
 serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, () => console.log(`payslip-lens su http://localhost:${port}`));

@@ -9,6 +9,7 @@ export function Help({ text, label = 'Cos\'è?' }: { text: string; label?: strin
   const [flip, setFlip] = useState(false); // vicino al bordo destro il fumetto si apre verso sinistra
   const check = (e: { currentTarget: HTMLElement }) => setFlip(e.currentTarget.getBoundingClientRect().left + 300 > window.innerWidth);
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: i gestori misurano solo la posizione, l'interazione vera è sul <button>
     <span className="group relative inline-flex align-middle" onMouseEnter={check} onFocus={check}>
       <button type="button" aria-label={label} className="grid size-5 place-items-center rounded-full text-muted transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]">
         <CircleHelp size={15} />

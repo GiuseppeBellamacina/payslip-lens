@@ -25,7 +25,7 @@ function ThemeToggle() {
   }, [theme]);
   const light = theme === 'light';
   return (
-    <button className="btn" onClick={() => setTheme(light ? 'dark' : 'light')} aria-label={light ? 'Passa al tema scuro' : 'Passa al tema chiaro'}>
+    <button type="button" className="btn" onClick={() => setTheme(light ? 'dark' : 'light')} aria-label={light ? 'Passa al tema scuro' : 'Passa al tema chiaro'}>
       {light ? <Moon size={16} /> : <Sun size={16} />}<span className="hidden sm:inline">{light ? 'Scuro' : 'Chiaro'}</span>
     </button>
   );
@@ -75,7 +75,7 @@ export function Shell({ live, page, months, month, onMonth, children }: {
           {months.length > 0 && (
             <div role="group" aria-label="Mese" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1">
               {months.map((m) => (
-                <button key={m} onClick={() => onMonth(m)} aria-pressed={m === month} className="btn relative shrink-0 !min-h-9 !px-3 text-sm">
+                <button type="button" key={m} onClick={() => onMonth(m)} aria-pressed={m === month} className="btn relative shrink-0 !min-h-9 !px-3 text-sm">
                   {m === month && <motion.span layoutId="month-pill" className="absolute inset-0 rounded-full bg-[color:var(--accent-soft)] ring-1 ring-[color:var(--accent)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
                   <span className="relative">{monthShort(m)}</span>
                 </button>

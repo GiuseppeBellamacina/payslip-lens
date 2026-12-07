@@ -28,7 +28,7 @@ export function Sankey({ p }: { p: Payslip }) {
       <defs>
         <clipPath id="sk-reveal"><motion.rect x={0} y={0} height={H + 2 * TOP + 40} initial={{ width: 0 }} animate={{ width: W }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }} /></clipPath>
         {nodes.map((n, i) => (
-          <linearGradient key={i} id={`sk-g${i}`} x1="0" x2="1"><stop offset="0" stopColor={n.c} stopOpacity="0.55" /><stop offset="1" stopColor={n.c} stopOpacity="0.22" /></linearGradient>
+          <linearGradient key={n.k} id={`sk-g${i}`} x1="0" x2="1"><stop offset="0" stopColor={n.c} stopOpacity="0.55" /><stop offset="1" stopColor={n.c} stopOpacity="0.22" /></linearGradient>
         ))}
       </defs>
       <g clipPath="url(#sk-reveal)">
@@ -38,7 +38,7 @@ export function Sankey({ p }: { p: Payslip }) {
           return <path key={n.k} d={d} fill={`url(#sk-g${i})`} className="transition-opacity duration-200 hover:opacity-80" />;
         })}
         {nodes.map((n) => <rect key={n.k} x={LX} y={n.ly} width={BAR} height={n.h} rx={3} fill={n.c} />)}
-        {nodes.map((n) => <rect key={n.k + 'r'} x={RX} y={n.y} width={BAR} height={n.h} rx={3} fill={n.c} />)}
+        {nodes.map((n) => <rect key={`${n.k}r`} x={RX} y={n.y} width={BAR} height={n.h} rx={3} fill={n.c} />)}
       </g>
       <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.6 }} fontSize="15">
         <text x={LX - 14} y={TOP + 14} textAnchor="end" fill="var(--muted)">Lordo</text>

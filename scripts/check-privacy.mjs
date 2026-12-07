@@ -25,7 +25,7 @@ function main() {
     for (const n of scanText(text)) problems.push(`${f}: sembra contenere un ${n}`);
   }
   if (problems.length) {
-    console.error('Check privacy FALLITO:\n' + problems.map((p) => ' - ' + p).join('\n'));
+    console.error(`Check privacy FALLITO:\n${problems.map((p) => ` - ${p}`).join('\n')}`);
     process.exit(1);
   }
   console.log(`Check privacy ok (${files.length} file)`);

@@ -17,7 +17,7 @@ export async function startWatcher(db: DatabaseSync, dir: string) {
   const onFile = async (p: string) => {
     if (!isPdf(p)) return;
     const r = await importFile(db, p);
-    console.log(`[sync] ${r.file}: ${r.status}${r.month ? ' ' + r.month : ''}${r.error ? ' ' + r.error : ''}${r.warnings?.length ? ' ⚠ ' + r.warnings.join('; ') : ''}`);
+    console.log(`[sync] ${r.file}: ${r.status}${r.month ? ` ${r.month}` : ''}${r.error ? ` ${r.error}` : ''}${r.warnings?.length ? ` ⚠ ${r.warnings.join('; ')}` : ''}`);
     if (r.status !== 'unchanged') notifySync([r.file]);
   };
   w.on('add', onFile).on('change', onFile).on('unlink', (p) => {

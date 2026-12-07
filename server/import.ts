@@ -37,7 +37,7 @@ export async function importFile(db: DatabaseSync, path: string): Promise<Import
   const file = basename(path);
   try {
     const bytes = readFileSync(path);
-    const hash = createHash('sha256').update(bytes).digest('hex') + `:v${PARSER_VERSION}`;
+    const hash = `${createHash('sha256').update(bytes).digest('hex')}:v${PARSER_VERSION}`;
     if (db.prepare('SELECT 1 FROM payslip WHERE file_hash = ?').get(hash)) return { file, status: 'unchanged' };
     const parsed = parsePayslip(await extractItems(new Uint8Array(bytes)));
     savePayslip(db, parsed, { name: file, hash });

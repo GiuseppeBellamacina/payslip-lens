@@ -43,6 +43,7 @@ Parser tarato sui cedolini del gestionale JOB (Sistemi S.p.A.) con layout a colo
 | `npm run demo` | build e avvio con dati fittizi |
 | `npm test` | test (parser, DB, API) |
 | `npm run typecheck` | controllo dei tipi |
+| `npm run lint` | lint con Biome |
 | `npm run check:privacy` | cerca dati personali nei file tracciati |
 
 ## Stack

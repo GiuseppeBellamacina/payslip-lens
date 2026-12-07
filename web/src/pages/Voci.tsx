@@ -20,7 +20,7 @@ export function Voci({ data, month }: { data: Data; month: string }) {
           <Search size={16} className="text-muted" aria-hidden /><span className="sr-only">Cerca una voce</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca per nome o codice" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
         </label>
-        <button className="btn" aria-pressed={all} onClick={() => setAll(!all)}>{all ? 'Solo questo mese' : 'Tutti i mesi'}</button>
+        <button type="button" className="btn" aria-pressed={all} onClick={() => setAll(!all)}>{all ? 'Solo questo mese' : 'Tutti i mesi'}</button>
       </div>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">

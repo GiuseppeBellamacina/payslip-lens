@@ -54,7 +54,7 @@ function table(items: Item[], headerY: number, bandDy: number, group: (x: number
 
 const findY = (items: Item[], label: string, nth = 0) => items.filter((i) => norm(i.str) === norm(label)).sort((a, b) => a.y - b.y)[nth]?.y;
 const bucket = (r: Row, g: string): LeaveBucket => ({
-  prev: num(r[g + 'RES.ANNIPREC.'.replace(/[\s.]/g, '')]), accrued: num(r[g + 'MATURATI']), used: num(r[g + 'GODUTI']), balance: num(r[g + 'RESIDUITOTALI']),
+  prev: num(r[g + 'RES.ANNIPREC.'.replace(/[\s.]/g, '')]), accrued: num(r[`${g}MATURATI`]), used: num(r[`${g}GODUTI`]), balance: num(r[`${g}RESIDUITOTALI`]),
 });
 
 export function parsePayslip(items: Item[]): ParsedPayslip {
@@ -112,23 +112,23 @@ export function parsePayslip(items: Item[]): ParsedPayslip {
   const result: ParsedPayslip = {
     month,
     contract: {
-      level: c['LIVELLO'] ?? null, partTimePct: num(c['%PARTTIME']), qualification: c['DESCRIZIONEQUALIFICA'] ?? null,
-      contractType: Object.entries(c).find(([k]) => k.startsWith('CONTRATTODILAVORO'))?.[1] ?? null, hiredOn: c['ASSUNZIONE'] ?? null, endsOn: c['SCADENZACONTR.'.replace(/[\s.]/g, '')] ?? null,
+      level: c.LIVELLO ?? null, partTimePct: num(c['%PARTTIME']), qualification: c.DESCRIZIONEQUALIFICA ?? null,
+      contractType: Object.entries(c).find(([k]) => k.startsWith('CONTRATTODILAVORO'))?.[1] ?? null, hiredOn: c.ASSUNZIONE ?? null, endsOn: c['SCADENZACONTR.'.replace(/[\s.]/g, '')] ?? null,
     },
     pay: {
       base: num(base['RETR.BASE'.replace(/[\s.]/g, '')]), contingency: num(base['IND.CONTING.'.replace(/[\s.]/g, '')]),
-      thirdElement: num(base['TERZOELEM']), edr: num(base['E.D.R.E/B'.replace(/[\s.]/g, '')]), healthAssist: num(base['ASSISTENZASANITAR']),
-      hourly: num(wk['RETRIBUZIONEORARIA']), monthly: num(wk['RETRIBUZIONEMENSILE']),
+      thirdElement: num(base.TERZOELEM), edr: num(base['E.D.R.E/B'.replace(/[\s.]/g, '')]), healthAssist: num(base.ASSISTENZASANITAR),
+      hourly: num(wk.RETRIBUZIONEORARIA), monthly: num(wk.RETRIBUZIONEMENSILE),
     },
-    work: { daysPaid: num(wk['GG.RETRIBUITI'.replace(/[\s.]/g, '')]), daysWorked: num(wk['GG.LAVORATI'.replace(/[\s.]/g, '')]), hoursWorked: num(wk['ORELAVORATE']) },
+    work: { daysPaid: num(wk['GG.RETRIBUITI'.replace(/[\s.]/g, '')]), daysWorked: num(wk['GG.LAVORATI'.replace(/[\s.]/g, '')]), hoursWorked: num(wk.ORELAVORATE) },
     leave: { vacation: bucket(lv, 'F'), rol: bucket(lv, 'R'), exHolidays: bucket(lv, 'E') },
     items: lineItems,
     contributions,
     totals: {
-      gross: num(fin['TOTALECOMPETENZE']) ?? (num(fin['NETTOINBUSTA']) !== null ? 0 : null), deductions: num(fin['TOTALETRATTENUTE']), net: num(fin['NETTOINBUSTA']),
-      inpsTaxable: num(tot['IMPONIBILECONTRIBUTIVO']), tfrBase: num(tot['RETRIBUZIONEUTILETFR']), contributions: num(contribTotal?.str),
-      taxable: num(tax['IMPONIBILEFISCALE']), irpefGross: num(tax['IRPEFLORDA']), employeeDeduction: num(items.find((i) => i.x >= 195 && i.x < 235 && i.y > taxY + 2 && i.y <= taxY + 14)?.str),
-      irpefNet: num(irpefNet?.str), ytdTaxable: num(ytd['IMPONIBILEFISCALE']),
+      gross: num(fin.TOTALECOMPETENZE) ?? (num(fin.NETTOINBUSTA) !== null ? 0 : null), deductions: num(fin.TOTALETRATTENUTE), net: num(fin.NETTOINBUSTA),
+      inpsTaxable: num(tot.IMPONIBILECONTRIBUTIVO), tfrBase: num(tot.RETRIBUZIONEUTILETFR), contributions: num(contribTotal?.str),
+      taxable: num(tax.IMPONIBILEFISCALE), irpefGross: num(tax.IRPEFLORDA), employeeDeduction: num(items.find((i) => i.x >= 195 && i.x < 235 && i.y > taxY + 2 && i.y <= taxY + 14)?.str),
+      irpefNet: num(irpefNet?.str), ytdTaxable: num(ytd.IMPONIBILEFISCALE),
     },
     warnings,
   };

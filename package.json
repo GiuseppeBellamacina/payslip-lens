@@ -16,9 +16,11 @@
     "dev": "concurrently -k -n srv,web -c gray,green \"npm:dev:server\" \"npm:dev:web\"",
     "dev:web": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
-    "demo": "npm run build && tsx server/index.ts --demo"
+    "demo": "npm run build && tsx server/index.ts --demo",
+    "lint": "biome lint ."
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",

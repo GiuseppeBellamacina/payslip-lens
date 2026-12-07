@@ -61,8 +61,8 @@ a.card:hover, button.card:hover, .card.lift:hover { transform: translateY(-2px);
 /* Link di navigazione con sottolineatura che si disegna. */
 .navlink { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: 0 .9rem; border-radius: 12px; color: var(--muted); transition: color .2s, background .2s; }
 .navlink:hover { color: var(--ink); background: var(--surface); }
-.navlink:hover svg { transform: translateX(2px) scale(1.08); color: var(--accent); }
 .navlink svg { transition: transform .25s cubic-bezier(.2,.8,.2,1), color .2s; }
+.navlink:hover svg { transform: translateX(2px) scale(1.08); color: var(--accent); }
 .navlink[aria-current='page'] { color: var(--ink); }
 .navlink[aria-current='page'] svg { color: var(--accent); }
 .navlink::after { content: ''; position: absolute; left: .9rem; right: .9rem; bottom: 6px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s; }

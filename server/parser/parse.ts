@@ -21,6 +21,8 @@ export interface ParsedPayslip {
   warnings: string[];
 }
 
+/** Da incrementare a ogni modifica del parser: i PDF già importati vengono rielaborati. */
+export const PARSER_VERSION = 5;
 const MONTHS = ['GENNAIO', 'FEBBRAIO', 'MARZO', 'APRILE', 'MAGGIO', 'GIUGNO', 'LUGLIO', 'AGOSTO', 'SETTEMBRE', 'OTTOBRE', 'NOVEMBRE', 'DICEMBRE'];
 const isMemo = (code: string, description: string) => code === "83" || /dovut[ao]/i.test(description);
 const norm = (s: string) => s.toUpperCase().replace(/[\s.]/g, '');
@@ -39,7 +41,8 @@ type Row = Record<string, string>;
 function table(items: Item[], headerY: number, bandDy: number, group: (x: number) => string = () => ''): Row {
   const headers = items.filter((i) => Math.abs(i.y - headerY) <= 2);
   const out: Row = {};
-  for (const v of items.filter((i) => i.y > headerY + 2 && i.y <= headerY + bandDy).sort((a, b) => a.y - b.y || a.x - b.x)) {
+  // le lettere singole sono etichette verticali del margine (M-E-S-E, A-N-N-O, ...), non valori
+  for (const v of items.filter((i) => i.y > headerY + 2 && i.y <= headerY + bandDy && !/^[A-Z]$/.test(i.str)).sort((a, b) => a.y - b.y || a.x - b.x)) {
     const g = group(cx(v));
     const near = headers.filter((h) => group(cx(h)) === g).sort((a, b) => Math.abs(cx(a) - cx(v)) - Math.abs(cx(b) - cx(v)))[0];
     if (!near || Math.abs(cx(near) - cx(v)) > 80) continue;
@@ -49,7 +52,7 @@ function table(items: Item[], headerY: number, bandDy: number, group: (x: number
   return out;
 }
 
-const findY = (items: Item[], label: string, nth = 0) => items.filter((i) => norm(i.str) === norm(label))[nth]?.y;
+const findY = (items: Item[], label: string, nth = 0) => items.filter((i) => norm(i.str) === norm(label)).sort((a, b) => a.y - b.y)[nth]?.y;
 const bucket = (r: Row, g: string): LeaveBucket => ({
   prev: num(r[g + 'RES.ANNIPREC.'.replace(/[\s.]/g, '')]), accrued: num(r[g + 'MATURATI']), used: num(r[g + 'GODUTI']), balance: num(r[g + 'RESIDUITOTALI']),
 });
@@ -72,7 +75,8 @@ export function parsePayslip(items: Item[]): ParsedPayslip {
   const lv = table(items, need('MATURATI'), 14, g3);
   const wk = table(items, need('SETT. RETR.'), 14);
   const tot = table(items, need('IMPONIBILE CONTRIBUTIVO'), 20);
-  const tax = table(items, need('IMPONIBILE FISCALE', 0), 14);
+  const taxY = need('IMPONIBILE FISCALE', 0);
+  const tax = table(items, taxY, 14);
   const ytd = table(items, need('IMPONIBILE FISCALE', 1), 14);
   const fin = table(items, need('TOTALE COMPETENZE'), 20);
   const irpefNet = items.find((i) => i.x < 200 && i.y >= 708 && i.y <= 722 && num(i.str) !== null);
@@ -109,7 +113,7 @@ export function parsePayslip(items: Item[]): ParsedPayslip {
     month,
     contract: {
       level: c['LIVELLO'] ?? null, partTimePct: num(c['%PARTTIME']), qualification: c['DESCRIZIONEQUALIFICA'] ?? null,
-      contractType: c['CONTRATTODILAVORO'] ?? null, hiredOn: c['ASSUNZIONE'] ?? null, endsOn: c['SCADENZACONTR.'.replace(/[\s.]/g, '')] ?? null,
+      contractType: Object.entries(c).find(([k]) => k.startsWith('CONTRATTODILAVORO'))?.[1] ?? null, hiredOn: c['ASSUNZIONE'] ?? null, endsOn: c['SCADENZACONTR.'.replace(/[\s.]/g, '')] ?? null,
     },
     pay: {
       base: num(base['RETR.BASE'.replace(/[\s.]/g, '')]), contingency: num(base['IND.CONTING.'.replace(/[\s.]/g, '')]),
@@ -123,7 +127,7 @@ export function parsePayslip(items: Item[]): ParsedPayslip {
     totals: {
       gross: num(fin['TOTALECOMPETENZE']) ?? (num(fin['NETTOINBUSTA']) !== null ? 0 : null), deductions: num(fin['TOTALETRATTENUTE']), net: num(fin['NETTOINBUSTA']),
       inpsTaxable: num(tot['IMPONIBILECONTRIBUTIVO']), tfrBase: num(tot['RETRIBUZIONEUTILETFR']), contributions: num(contribTotal?.str),
-      taxable: num(tax['IMPONIBILEFISCALE']), irpefGross: num(tax['IRPEFLORDA']), employeeDeduction: num(tax['DETR.LAV.DIPENDENTE'.replace(/[\s.]/g, '')]),
+      taxable: num(tax['IMPONIBILEFISCALE']), irpefGross: num(tax['IRPEFLORDA']), employeeDeduction: num(items.find((i) => i.x >= 195 && i.x < 235 && i.y > taxY + 2 && i.y <= taxY + 14)?.str),
       irpefNet: num(irpefNet?.str), ytdTaxable: num(ytd['IMPONIBILEFISCALE']),
     },
     warnings,

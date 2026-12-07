@@ -57,7 +57,7 @@ describe('parsePayslip', () => {
   });
   it('contributi, imposte e totali riconciliati', () => {
     expect(p.contributions[0]).toMatchObject({ description: 'INPS', rate: 9.19, taxable: 1350, amount: 124.07 });
-    expect(p.totals).toMatchObject({ gross: 1350, deductions: 224.07, net: 1125.93, taxable: 1225.93, irpefGross: 281.96, ytdTaxable: 3000, contributions: 124.07 });
+    expect(p.totals).toMatchObject({ gross: 1350, deductions: 224.07, net: 1125.93, taxable: 1225.93, irpefGross: 281.96, employeeDeduction: 160.68, ytdTaxable: 3000, contributions: 124.07 });
     expect(p.warnings).toEqual([]);
   });
   it('segnala totali che non quadrano', () => {

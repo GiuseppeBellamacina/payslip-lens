@@ -60,9 +60,9 @@ export function Shell({ live, page, months, month, onMonth, children }: {
         </div>
         <nav aria-label="Sezioni" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
           {PAGES.map(({ id, label, icon: Icon }) => (
-            <a key={id} href={`#${id}`} className="navlink shrink-0" aria-current={page === id ? 'page' : undefined}>
+            <a key={id} href={`#${id}`} data-nav={id} className="navlink shrink-0" aria-current={page === id ? 'page' : undefined}>
               {page === id && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-0 rounded-xl bg-[color:var(--surface-2)] ring-1 ring-[color:var(--line-strong)]" transition={{ type: 'spring', stiffness: 460, damping: 36 }} />}
-              <Icon size={17} className="relative" /><span className="relative">{label}</span>
+              <Icon size={17} className="nav-ic relative" /><span className="relative">{label}</span>
             </a>
           ))}
         </nav>

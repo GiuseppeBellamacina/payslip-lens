@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dashboard locale dei cedolini: netto, ferie, trattenute e cambiamenti mese per mese." />
+    <meta name="theme-color" content="#0b0d0c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Payslip Lens</title>
+    <script>
+      // Tema prima del primo paint: scelta salvata, altrimenti preferenza di sistema.
+      try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

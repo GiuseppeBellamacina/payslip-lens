@@ -7,7 +7,7 @@ import type { Payslip } from '../lib/types';
 export function FlowBar({ p }: { p: Payslip }) {
   const b = breakdown(p);
   const parts = [
-    { k: 'Netto in busta', v: Math.max(b.net, 0), c: 'var(--accent)' },
+    { k: 'Netto incassato', v: Math.max(b.received, 0), c: 'var(--accent)' },
     { k: 'Contributi INPS', v: b.contrib, c: '#5fa8d3' },
     { k: 'IRPEF', v: b.irpef, c: '#f2a65a' },
     { k: 'Altre trattenute', v: b.other, c: '#7a857c' },

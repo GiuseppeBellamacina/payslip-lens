@@ -16,12 +16,13 @@ export function monthAxis(rows: Payslip[]): { month: string; p: Payslip | null }
   return out;
 }
 
-/** Scomposizione del lordo: netto, contributi, IRPEF, altre trattenute (acconti, addizionali, ...). */
+/** Scomposizione del lordo: in busta, anticipo già incassato, contributi, IRPEF, altre trattenute. */
 export function breakdown(p: Payslip) {
   const gross = Math.max(p.gross ?? 0, 0);
   const contrib = p.contributions_total ?? 0;
   const irpef = p.irpef_net ?? 0;
-  const ded = p.deductions ?? 0;
+  const advance = p.advance ?? 0;
+  const ded = (p.deductions ?? 0) - advance; // trattenute vere: l'anticipo è denaro già ricevuto
   const other = Math.max(ded - contrib - irpef, 0);
-  return { gross, net: p.net ?? 0, contrib, irpef, other };
+  return { gross, net: p.net ?? 0, advance, received: (p.net ?? 0) + advance, contrib, irpef, other, deductions: ded };
 }

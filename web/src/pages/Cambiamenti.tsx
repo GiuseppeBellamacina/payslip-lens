@@ -1,17 +1,18 @@
 import { motion } from 'motion/react';
 import { ArrowRight, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { PageHead, rise } from '../components/ui';
+import { G } from '../lib/glossary';
 import { dec, monthLong } from '../lib/format';
 import type { ChangeEvent, Data } from '../lib/types';
 
 const MONEY = new Set(['base', 'contingency', 'third_element', 'edr', 'hourly']);
-const fmt = (e: ChangeEvent, v: string | null) => (v === null ? '—' : MONEY.has(e.field) ? `${dec(Number(v))} €` : e.field === 'part_time_pct' ? `${v}%` : v);
+export const fmt = (e: ChangeEvent, v: string | null) => (v === null ? '—' : MONEY.has(e.field) ? `${dec(Number(v))} €` : e.field === 'part_time_pct' ? `${v}%` : v);
 
 export function Cambiamenti({ data }: { data: Data }) {
   const byMonth = Object.entries(Object.groupBy(data.changes, (c) => c.month)).sort(([a], [b]) => b.localeCompare(a));
   return (
     <>
-      <PageHead title="Cosa è cambiato" sub="Differenze tra un cedolino e il precedente: contratto, retribuzione e voci in busta." />
+      <PageHead title="Cosa è cambiato" sub="Differenze tra un cedolino e il precedente: contratto, retribuzione e voci in busta." help={G.cambiamenti} />
       {byMonth.length === 0 ? <p className="card p-6 text-muted">Servono almeno due cedolini per confrontare i mesi.</p> : (
         <ol className="relative space-y-8 border-l border-line pl-6">
           {byMonth.map(([m, evs], gi) => (

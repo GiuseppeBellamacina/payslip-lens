@@ -39,3 +39,15 @@ describe('db', () => {
     ]);
   });
 });
+
+describe('anticipi', () => {
+  it("l'API espone l'anticipo (acconto mensilità) come campo a parte", async () => {
+    const { createApp } = await import('./app.ts');
+    const db = openDb(':memory:');
+    const p = slip('2030-01');
+    p.items.push({ code: '290', description: "ACCONTO MENSILITA' CORRENTE", unit: null, year: null, quantity: null, base: null, deduction: 500, earning: null, memo: false });
+    savePayslip(db, p, { name: 'a', hash: '1' });
+    const [row] = (await (await createApp(db).request('/api/payslips')).json()) as { advance: number }[];
+    expect(row.advance).toBe(500);
+  });
+});

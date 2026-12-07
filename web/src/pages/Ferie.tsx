@@ -1,15 +1,16 @@
 import { motion } from 'motion/react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from 'recharts';
-import { PageHead, Panel, axisProps, tooltipStyle } from '../components/ui';
+import { Help, PageHead, Panel, PdfLink, axisProps, tooltipStyle } from '../components/ui';
+import { G } from '../lib/glossary';
 import { dec, monthLong, monthShort } from '../lib/format';
 import { monthAxis } from '../lib/series';
 import type { Data, Payslip } from '../lib/types';
 
 type Kind = 'vac' | 'rol' | 'exh';
-const KINDS: { id: Kind; label: string; color: string }[] = [
-  { id: 'vac', label: 'Ferie', color: 'var(--accent)' },
-  { id: 'rol', label: 'Permessi ROL', color: '#5fa8d3' },
-  { id: 'exh', label: 'Ex festività', color: '#f2a65a' },
+const KINDS: { id: Kind; label: string; color: string; help: string }[] = [
+  { id: 'vac', label: 'Ferie', color: 'var(--accent)', help: G.ferie },
+  { id: 'rol', label: 'Permessi ROL', color: '#5fa8d3', help: G.rol },
+  { id: 'exh', label: 'Ex festività', color: '#f2a65a', help: G.exh },
 ];
 const get = (p: Payslip, k: Kind) => ({ prev: p[`${k}_prev`], accrued: p[`${k}_accrued`], used: p[`${k}_used`], balance: p[`${k}_balance`] });
 
@@ -30,14 +31,14 @@ export function Ferie({ data, month }: { data: Data; month: string }) {
   const series = monthAxis(data.payslips).map(({ month: m, p: s }) => ({ label: monthShort(m), Ferie: s?.vac_balance ?? null, 'Permessi ROL': s?.rol_balance ?? null, 'Ex festività': s?.exh_balance ?? null }));
   return (
     <>
-      <PageHead title="Ferie e permessi" sub={`Saldi in ore a ${monthLong(month)}. Un saldo negativo significa permessi usati in anticipo.`} />
+      <PageHead title="Ferie e permessi" sub={`Saldi in ore a ${monthLong(month)}. Un saldo negativo significa permessi usati in anticipo.`} help={G.saldo} action={<PdfLink month={month} enabled={data.meta.pdf} />} />
       <div className="grid gap-4 md:grid-cols-3">
         {KINDS.map((k) => {
           const v = get(p, k.id);
           const pool = (v.prev ?? 0) + (v.accrued ?? 0);
           return (
             <div key={k.id} className="card lift p-5">
-              <h2 className="text-base font-semibold">{k.label}</h2>
+              <h2 className="flex items-center gap-1.5 text-base font-semibold">{k.label}<Help text={k.help} /></h2>
               <div className="relative mt-4 grid place-items-center">
                 <Ring value={v.balance ?? 0} max={pool} color={k.color} />
                 <div className="absolute text-center"><div className="num text-xl font-semibold">{dec(v.balance)}</div><div className="text-xs text-muted">ore residue</div></div>
@@ -51,7 +52,7 @@ export function Ferie({ data, month }: { data: Data; month: string }) {
           );
         })}
       </div>
-      <Panel className="mt-4" title="Saldo nel tempo" hint="ore residue a fine mese">
+      <Panel className="mt-4" title="Saldo nel tempo" hint="ore residue a fine mese" help={G.saldo}>
         <div className="h-[300px]" role="img" aria-label="Saldo di ferie e permessi mese per mese">
           <ResponsiveContainer>
             <LineChart data={series} margin={{ left: 4, right: 8 }}>

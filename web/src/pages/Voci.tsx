@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { PageHead } from '../components/ui';
+import { Help, PageHead, PdfLink } from '../components/ui';
+import { CODE_INFO, G } from '../lib/glossary';
 import { dec, money, monthLong, monthShort } from '../lib/format';
 import type { Data } from '../lib/types';
 
@@ -13,7 +14,7 @@ export function Voci({ data, month }: { data: Data; month: string }) {
   }, [data.items, month, all, q]);
   return (
     <>
-      <PageHead title="Voci in busta" sub={all ? 'Tutte le voci di tutti i cedolini.' : `Le voci del cedolino di ${monthLong(month)}.`} />
+      <PageHead title="Voci in busta" sub={all ? 'Tutte le voci di tutti i cedolini.' : `Le voci del cedolino di ${monthLong(month)}.`} help={G.voci} action={<PdfLink month={month} enabled={data.meta.pdf} />} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label className="card flex min-h-11 flex-1 items-center gap-2 px-3 sm:max-w-sm">
           <Search size={16} className="text-muted" aria-hidden /><span className="sr-only">Cerca una voce</span>
@@ -29,10 +30,10 @@ export function Voci({ data, month }: { data: Data; month: string }) {
           </tr></thead>
           <tbody>
             {rows.map((i, k) => (
-              <tr key={k} className="border-b border-line last:border-0 transition-colors hover:bg-[color:var(--surface-2)]">
+              <tr key={k} className="rowfx border-b border-line last:border-0">
                 {all && <td className="num p-3 text-muted">{monthShort(i.month)}</td>}
                 <td className="num p-3 text-muted">{i.code}</td>
-                <td className="p-3">{i.description}{i.year ? <span className="num text-muted"> · {i.year}</span> : null}{i.memo ? <span className="ml-2 rounded-full border border-line px-2 py-0.5 text-xs text-muted">informativa</span> : null}</td>
+                <td className="p-3">{i.description}{CODE_INFO[i.code] && <span className="ml-1"><Help text={CODE_INFO[i.code]} /></span>}{i.year ? <span className="num text-muted"> · {i.year}</span> : null}{i.memo ? <span className="ml-2 rounded-full border border-line px-2 py-0.5 text-xs text-muted">informativa</span> : null}</td>
                 <td className="num p-3 text-right text-muted">{i.quantity !== null ? `${dec(i.quantity)} ${i.unit?.toLowerCase() ?? ''}` : ''}</td>
                 <td className="num p-3 text-right text-neg">{i.deduction !== null ? money(i.deduction) : ''}</td>
                 <td className="num p-3 text-right">{i.earning !== null ? money(i.earning) : ''}</td>

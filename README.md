@@ -3,6 +3,7 @@
 Dashboard locale e reattiva per i propri **cedolini in PDF**: legge i file da una cartella, estrae i dati in un database SQLite di progetto e li mostra in una dashboard React animata. Se aggiungi, modifichi o togli un PDF dalla cartella, la dashboard si aggiorna da sola.
 
 ![Panoramica (dati dimostrativi)](docs/demo-panoramica.png)
+![Stipendio (dati dimostrativi)](docs/demo-stipendio.png)
 
 ## Cosa mostra
 

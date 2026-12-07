@@ -1,5 +1,5 @@
 import { BarChart3, CalendarDays, GitCompareArrows, ListTree, Moon, Sun, Table2, Wallet } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { monthShort } from '../lib/format';
 import type { Live } from '../lib/useData';
@@ -16,7 +16,13 @@ export type PageId = (typeof PAGES)[number]['id'];
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'dark');
-  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('theme', theme); } catch { /* ignore */ } }, [theme]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-anim'); root.dataset.theme = theme;
+    try { localStorage.setItem('theme', theme); } catch { /* ignore */ }
+    const t = window.setTimeout(() => root.classList.remove('theme-anim'), 450);
+    return () => window.clearTimeout(t);
+  }, [theme]);
   const light = theme === 'light';
   return (
     <button className="btn" onClick={() => setTheme(light ? 'dark' : 'light')} aria-label={light ? 'Passa al tema scuro' : 'Passa al tema chiaro'}>
@@ -38,8 +44,11 @@ function SyncBadge({ live }: { live: Live }) {
 export function Shell({ live, page, months, month, onMonth, children }: {
   live: Live; page: PageId; months: string[]; month: string | null; onMonth: (m: string) => void; children: ReactNode;
 }) {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
+      <motion.div className="progress" style={{ scaleX }} aria-hidden />
       <a href="#main" className="skip btn btn-primary">Vai al contenuto</a>
       <aside className="border-b border-line p-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r lg:p-5">
         <div className="mb-3 flex items-center justify-between lg:mb-8">
@@ -51,7 +60,10 @@ export function Shell({ live, page, months, month, onMonth, children }: {
         </div>
         <nav aria-label="Sezioni" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
           {PAGES.map(({ id, label, icon: Icon }) => (
-            <a key={id} href={`#${id}`} className="navlink shrink-0" aria-current={page === id ? 'page' : undefined}><Icon size={17} />{label}</a>
+            <a key={id} href={`#${id}`} className="navlink shrink-0" aria-current={page === id ? 'page' : undefined}>
+              {page === id && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-0 rounded-xl bg-[color:var(--surface-2)] ring-1 ring-[color:var(--line-strong)]" transition={{ type: 'spring', stiffness: 460, damping: 36 }} />}
+              <Icon size={17} className="relative" /><span className="relative">{label}</span>
+            </a>
           ))}
         </nav>
         <div className="mt-auto hidden pt-8 lg:absolute lg:bottom-5 lg:left-5 lg:block"><ThemeToggle /></div>

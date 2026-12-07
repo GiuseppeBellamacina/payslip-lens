@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "prepare": "git config core.hooksPath .githooks || true",
-    "dev:server": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "dev:server": "node --watch --import tsx --env-file-if-exists=.env server/index.ts --api-only",
     "start": "tsx --env-file-if-exists=.env server/index.ts",
     "dev": "concurrently -k -n srv,web -c gray,green \"npm:dev:server\" \"npm:dev:web\"",
     "dev:web": "vite --config web/vite.config.ts",
